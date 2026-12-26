@@ -1,0 +1,440 @@
+% !TEX TS-program = pdflatex
+% academicthesis-lumsa-guide.tex
+% User and developer guide of the academicthesis class for LUMSA
+% University. Compile from this folder with pdfLaTeX, twice:
+%   pdflatex academicthesis-lumsa-guide.tex
+% Standalone: it does not need the academicthesis class itself.
+\documentclass[11pt,a4paper,oneside]{report}
+\newcommand{\doctitleshort}{academicthesis --- LUMSA guide}
+\input{common/docstyle}
+\colorlet{docaccent}{lumsagreen}
+
+\newcommand{\uniname}{LUMSA Universit\`a}
+\newcommand{\unishort}{LUMSA}
+\newcommand{\uniid}{lumsa}
+\newcommand{\uniotherlangnote}{For correct hyphenation, also list the
+  language in the \opt{other-languages} class option, e.g.\
+  \opt{other-languages=\{english\}}; otherwise a warning reminds you.}
+\newcommand{\unibibdefault}{author--year, with \pkg{biber}}
+
+\hypersetup{pdftitle={academicthesis: LUMSA user and developer guide},
+            pdfauthor={Luca Salvatore}}
+
+\begin{document}
+
+\guidetitlepage{LUMSA Universit\`a}{%
+  \preview[0.27\textwidth]{lumsa-cover}{Front page}\hspace{0.8cm}%
+  \preview[0.27\textwidth]{lumsa-text}{A page of text}}
+
+{\setlength{\parskip}{0pt}\tableofcontents}
+
+% ######################################################################
+\guidepart{User guide}{For students writing a LUMSA bachelor's or
+master's final paper: what the class does, how to set it up, every option
+and command available, and complete examples.}
+
+% ======================================================================
+\chapter{What this package does}
+
+LUMSA sets precise rules for the final paper (\emph{elaborato finale}) and
+gives an official front page (\emph{frontespizio}) as a Word file.
+\pkg{academicthesis} applies both:
+
+\begin{lstlisting}
+\documentclass[university=lumsa, bachelor]{academicthesis}
+\end{lstlisting}
+
+\section{The LUMSA rules}
+
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} Y Y@{}}
+\toprule
+& \textbf{Rule} & \textbf{What the class does} \\
+\midrule
+Paper & A4, printed on both sides & \opt{a4paper}, \opt{twoside} \\
+Text & Times New Roman 12\,pt, line spacing 1.5 & Times (\pkg{newtx} with pdf\LaTeX), \opt{12pt}, \pkg{setspace} \cs{onehalfspacing} \\
+Notes & Times New Roman 10\,pt, line spacing 1 & Footnotes in 10\,pt, single-spaced \\
+Margins & top, right, bottom 3\,cm; left 4\,cm & The same; on two-sided pages the 4\,cm margin is the inner (binding) one, so it is on the left of odd pages and on the right of even pages \\
+\bottomrule
+\end{tabularx}
+
+\begin{center}
+  \preview[0.32\textwidth]{lumsa-cover}{Front page}\hspace{1cm}%
+  \preview[0.32\textwidth]{lumsa-text}{A page of text, with a note}
+\end{center}
+
+\section{What you get}
+
+\begin{itemize}
+  \item \textbf{The front page} of the official template: the logo of the
+    department, the degree programme and class, the subject of the final
+    exam, the scientific-disciplinary sector (SSD), the title in two
+    languages, the supervisor(s), the candidate and student ID, and the
+    academic year. Its back is left blank.
+  \item \textbf{The page layout} of the rules above, from the first page
+    of the front matter to the end.
+  \item \textbf{Front-matter blocks}: abstract, statement of originality,
+    acknowledgements and dedication, in Italian, English or French.
+  \item \textbf{Checks}: a missing field of the front page stops
+    compilation with a message naming it.
+\end{itemize}
+
+\section{How it is organised}
+
+The class has a core shared by every university and one package per
+university. With \opt{university=lumsa} the core loads the LUMSA package
+by itself. Part~\ref{part:dev} of this guide explains the code.
+
+% ======================================================================
+\input{common/user-install}
+
+% ======================================================================
+\chapter{Writing your thesis}
+\label{ch:writing}
+
+\section{The shape of a thesis file}
+
+\begin{lstlisting}
+\documentclass[university=lumsa, bachelor, language=italian]{academicthesis}
+
+\thesissetup{
+  degree          = {Scienze e tecniche psicologiche},
+  degreeclass     = {L-24 Scienze e tecniche psicologiche},
+  subject         = {Psicologia dello sviluppo},
+  ssd             = {PSIC-04/A},
+  title           = {Titolo dell'elaborato},
+  translatedtitle = {Title of the paper},
+  supervisor      = {Prof.ssa Nome Cognome},
+  candidate       = {Nome Cognome},
+  idnumber        = {123456},
+  academicyear    = {2025-2026},
+}
+\addbibresource{references.bib}
+
+\begin{document}
+\frontpage                       % front page and its blank back
+
+\frontmatter
+\begin{abstractthesis}
+  Il sommario.
+\end{abstractthesis}
+\tableofcontents
+
+\mainmatter
+\chapter{Introduzione}
+...
+\printbibliography
+
+\backmatter
+\begin{acknowledgements}
+  Ringrazio ...
+\end{acknowledgements}
+\end{document}
+\end{lstlisting}
+
+\section{Class options}
+
+\begin{tabularx}{\textwidth}{@{}L{3.6cm} L{3.2cm} Y@{}}
+\toprule
+\textbf{Option} & \textbf{Values} & \textbf{Meaning} \\
+\midrule
+\opt{university} & \opt{lumsa} & Selects the LUMSA package. Required. \\
+degree & \opt{bachelor}, \opt{master} & Written on its own. Default: \opt{bachelor}. The front page says ``Corso di laurea in'' or ``Corso di laurea magistrale in''. \\
+\opt{language} & \opt{italian}, \opt{english}, \opt{french} & Language of the labels, of the front-matter headings and of hyphenation. For the wording of the official template, use \opt{italian}. \\
+\opt{other-languages} & e.g.\ \opt{\{english\}} & Other languages used by single blocks (Section~\ref{sec:blocks}). \\
+\opt{biblatex-options} & e.g.\ \opt{\{style=apa\}} & Options for \pkg{biblatex} (Section~\ref{sec:bib}). \\
+\opt{secondpage} & & Adds the core page with the examination committee and copyright notice (off by default: LUMSA has none). \\
+anything else & \opt{oneside}, \opt{openany}, \dots & Passed to the \pkg{book} class. The defaults are \opt{a4paper}, \opt{12pt} and \opt{twoside}, as the rules ask; \opt{oneside} puts the 4\,cm margin on the left of every page. \\
+\bottomrule
+\end{tabularx}
+
+LUMSA has a single layout, so the \opt{format} option is not used.
+
+\section{The data of your thesis}
+\label{sec:data}
+
+All the data is given with \cs{thesissetup} in the preamble. Every field
+of the official front page is required.
+
+\begin{longtable}{@{}L{3.3cm} L{8cm} c@{}}
+\toprule
+\textbf{Key} & \textbf{Printed on the front page as} & \textbf{Required} \\
+\midrule
+\endhead
+\opt{degree} & After ``Corso di laurea in'' (master: ``Corso di laurea magistrale in''), bold small capitals & \req \\
+\opt{degreeclass} & After ``Classe'', e.g.\ \opt{L-24} or \opt{L-24 Scienze e tecniche psicologiche} & \req \\
+\opt{subject} & The subject of the final exam (\emph{materia oggetto della discussione della prova finale}) & \req \\
+\opt{ssd} & The scientific-disciplinary sector of the subject, e.g.\ \opt{PSIC-04/A} & \req \\
+\opt{title} & The title, in large type & \req \\
+\opt{translatedtitle} & Under the title, in italics: the title in the other language. The template asks for the title in Italian \emph{and} in English & \req \\
+\opt{subtitle} & Between the two titles & \optional \\
+\opt{supervisor} / \opt{supervisors} & Under ``Relatore'' (plural: ``Relatori''), on the left & \req \\
+\opt{cosupervisor} / \opt{cosupervisors} & Under ``Correlatore'' (plural: ``Correlatori'') & \optional \\
+\opt{candidate} & On the right, in bold & \req \\
+\opt{idnumber} & ``Matricola'' & \req \\
+\opt{academicyear} & ``Anno accademico'' & \req \\
+\bottomrule
+\end{longtable}
+
+\begin{notebox}{Writing the values}
+\begin{itemize}
+  \item \opt{degree} is written without ``Corso di laurea in'', which the
+    page adds.
+  \item \opt{supervisor} takes one name; \opt{supervisors} takes several,
+    separated by commas, one per line on the page.
+  \item Values are printed as written. The template shows the fields in
+    capitals; write them in capitals if you want to match it.
+  \item A long title is no problem: the gaps of the page shrink so that
+    it always fits on one page.
+\end{itemize}
+\end{notebox}
+
+\section{The logo: \texorpdfstring{\cs{lumsathesissetup}}{\\lumsathesissetup}}
+
+Each LUMSA department has its own logo, with the name of the department
+next to the LUMSA mark. The package ships the logo of the official
+template, the one of the \emph{Dipartimento di Scienze Umane,
+Comunicazione, Formazione e Psicologia}. For another department, put the
+official logo (PDF, PNG or JPG) next to your thesis and name it:
+
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+\textbf{Key} & \textbf{Default} & \textbf{Effect} \\
+\midrule
+\opt{logo-file} & \opt{logolumsa-scienzeumane} & The logo at the top of the front page. When the file is missing, the page prints ``LUMSA Universit\`a'' as text. \\
+\opt{logo-width} & \opt{15cm} & Its width, as on the template. \\
+\bottomrule
+\end{tabularx}
+
+\begin{lstlisting}
+\lumsathesissetup{logo-file = logo-giurisprudenza, logo-width = 14cm}
+\end{lstlisting}
+
+\section{Fonts}
+
+With pdf\LaTeX{} the text is set in Times (\pkg{newtxtext}, with
+\pkg{newtxmath} for the mathematics). With Xe\LaTeX{} or Lua\LaTeX{} the
+class uses Times New Roman when it is installed on the computer, and
+otherwise TeX Gyre Termes, the free Times that comes with \TeX{} Live and
+MiK\TeX{}. The front page is set in Palatino, as the official template
+(TeX Gyre Pagella).
+
+% ======================================================================
+\chapter{Front matter and bibliography}
+\label{ch:blocks}
+
+\input{common/user-blocks}
+
+% ======================================================================
+\chapter{Complete examples}
+
+\section{A bachelor's paper in Italian}
+
+\begin{lstlisting}
+\documentclass[university=lumsa, bachelor, language=italian,
+               other-languages={english}]{academicthesis}
+
+\thesissetup{
+  degree          = {Scienze e tecniche psicologiche},
+  degreeclass     = {L-24 Scienze e tecniche psicologiche},
+  subject         = {Psicologia dello sviluppo},
+  ssd             = {PSIC-04/A},
+  title           = {Lo sviluppo del linguaggio nella prima infanzia},
+  translatedtitle = {Language development in early childhood},
+  supervisor      = {Prof.ssa Maria Rossi},
+  candidate       = {Giulia Verdi},
+  idnumber        = {123456},
+  academicyear    = {2025-2026},
+}
+\addbibresource{references.bib}
+
+\begin{document}
+\frontpage
+\frontmatter
+\begin{abstractthesis}[keywords = {linguaggio, prima infanzia}]
+  Il sommario.
+\end{abstractthesis}
+\begin{abstractthesis}[language = english, keywords = {language, early childhood}]
+  The abstract in English.
+\end{abstractthesis}
+\tableofcontents
+\mainmatter
+\chapter{Introduzione}
+Testo\footnote{Una nota, in 10 pt.}.
+\printbibliography
+\end{document}
+\end{lstlisting}
+
+\section{A master's paper with two supervisors}
+
+\begin{lstlisting}
+\documentclass[university=lumsa, master, language=italian]{academicthesis}
+
+\thesissetup{
+  degree          = {Psicologia},
+  degreeclass     = {LM-51},
+  subject         = {Psicologia sociale},
+  ssd             = {PSIC-03/A},
+  title           = {Titolo dell'elaborato},
+  translatedtitle = {Title of the paper},
+  supervisors     = {Prof. Nome Cognome, Prof.ssa Nome Cognome},
+  cosupervisor    = {Dott. Nome Cognome},
+  candidate       = {Nome Cognome},
+  idnumber        = {123456},
+  academicyear    = {2025-2026},
+}
+\end{lstlisting}
+
+A complete, compilable version: \file{showcases/example-lumsa-bachelor.tex}.
+
+% ======================================================================
+\chapter{Troubleshooting}
+
+\begin{longtable}{@{}L{5.2cm} L{4.2cm} L{4.6cm}@{}}
+\toprule
+\textbf{Message (abridged)} & \textbf{Cause} & \textbf{Fix} \\
+\midrule
+\endhead
+Missing required thesis metadata: `\textit{key}' & A field of the front page is missing & Add it; the message shows an example. See Section~\ref{sec:data}. \\
+No front page registered for university `lumsa', degree `phd' & The \opt{phd} degree & The package covers \opt{bachelor} and \opt{master}. \\
+University `lumsa' does not offer formats & A \opt{format} option & Remove it. \\
+Text ``LUMSA Universit\`a'' instead of the logo & Logo file not found & Put the logo next to the thesis, or name it with \cs{lumsathesissetup}. \\
+File `newtxtext.sty' not found & A minimal \TeX{} installation & Install the \pkg{newtx} package (it is in every full \TeX{} Live, MacTeX and MiK\TeX). \\
+File `academicthesis.cls' not found & \LaTeX{} cannot see the class files & Keep the line that inputs \file{academicthesis-repo-paths}, or copy the files next to the thesis (Chapter~\ref{ch:install}). \\
+Warning: `english' \dots{} was not loaded by babel & A block with \opt{language=english} & Add \opt{english} to the \opt{other-languages} option. \\
+\bottomrule
+\end{longtable}
+
+\section*{Quick reference}
+
+\begin{lstlisting}
+\documentclass[university=lumsa, bachelor|master,
+               language=italian|english|french]{academicthesis}
+\lumsathesissetup{logo-file=..., logo-width=...}
+% required: degree degreeclass subject ssd title translatedtitle
+%           supervisor(s) candidate idnumber academicyear
+% optional: subtitle cosupervisor(s)
+\frontpage
+\begin{abstractthesis}[language=..., keywords=..., title=...]
+  ... \end{abstractthesis}
+\begin{acknowledgements}[language=..., title=...]
+  ... \end{acknowledgements}
+\end{lstlisting}
+
+% ######################################################################
+\guidepart{Developer guide}{For those who maintain or extend the code:
+first how the shared core works, then how the LUMSA package is built on
+it.}
+\label{part:dev}
+
+\input{common/dev-core}
+
+% ======================================================================
+\chapter{The LUMSA package}
+\label{ch:unidev}
+
+\section{Files}
+
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{File} & \textbf{Role} \\
+\midrule
+\file{academicthesis-lumsa.cfg} & Base class \pkg{book} with \opt{a4paper}, \opt{12pt}, \opt{twoside}; no second page. \\
+\file{academicthesis-lumsa.sty} & The metadata keys, \cs{lumsathesissetup}, margins, fonts, line spacing, note size, requirements; reads the front page. \\
+\file{academicthesis-lumsa-frontpage.def} & The front page, bachelor and master, in normal syntax. \\
+\file{academicthesis-lumsa-italian.ldf}, \file{-english.ldf}, \file{-french.ldf} & The labels of the front page. \\
+\file{logolumsa-scienzeumane.png} & The logo of the official template (Department of Human Sciences). \\
+\bottomrule
+\end{tabularx}
+
+\section{The early configuration}
+
+\begin{lstlisting}
+\DeclareThesisBaseClass { book } { a4paper , 12pt , twoside }
+\DeclareThesisSecondPage { false }
+\end{lstlisting}
+
+The defaults give way to the user's options of the same group:
+\opt{oneside} beats \opt{twoside}, \opt{11pt} beats \opt{12pt}.
+
+\section{The package}
+
+\begin{enumerate}
+  \item \textbf{Metadata.} \opt{degreeclass}, \opt{subject}, \opt{ssd} and
+    \opt{translatedtitle} are added to the \opt{academicthesis/meta} key
+    family, so they are written in \cs{thesissetup} like the core keys,
+    and stored under the same names. Only LUMSA loads them.
+  \item \textbf{\cs{lumsathesissetup}} sets \opt{logo-file} and
+    \opt{logo-width} (key family \opt{academicthesis-lumsa/layout});
+    \cs{lumsa@logofile} and \cs{lumsa@logowidth} hand them to the page.
+  \item \textbf{Margins}: \cs{geometry}\opt{\{top=3cm, bottom=3cm,
+    inner=4cm, outer=3cm\}}.
+  \item \textbf{Fonts}: \pkg{newtxtext} and \pkg{newtxmath} with
+    pdf\LaTeX; with \pkg{fontspec}, Times New Roman if
+    \cs{IfFontExistsTF} finds it, else TeX Gyre Termes. \cs{lumsa@frontfont}
+    selects Palatino for the front page (\opt{qpl}, or \opt{ppl} when
+    TeX Gyre is missing).
+  \item \textbf{Spacing}: \pkg{setspace} with \cs{onehalfspacing}, which
+    leaves footnotes single-spaced.
+  \item \textbf{Notes}: \cs{@footnotetext} is patched to use
+    \cs{lumsa@footnotefont} (10/12\,pt) instead of \cs{footnotesize},
+    so notes stay at 10\,pt whatever the class size, and
+    \cs{footnotesize} elsewhere is untouched.
+  \item \textbf{Requirements}: \opt{idnumber}, \opt{degreeclass},
+    \opt{subject}, \opt{ssd} and \opt{translatedtitle}, for bachelor and
+    master, on top of the core's title, candidate, degree, supervisors
+    and academic year.
+  \item \file{academicthesis-lumsa-frontpage.def} is read with the
+    document catcodes.
+\end{enumerate}
+
+\section{The front page}
+
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{Command} & \textbf{Role} \\
+\midrule
+\cs{lumsa@frontpage} & Registered for \opt{bachelor} and \opt{master}. Letters for the page numbers, a \pkg{titlepage} with a local \cs{newgeometry} (left 2.7\,cm, right 2\,cm, top 1.1\,cm, bottom 2.5\,cm, as the template), then a blank back when two-sided. \\
+\cs{lumsa@logo} & The logo, or the text stand-in when the file is missing. \\
+\cs{lumsa@degreecourse} & ``Corso di laurea'' or ``Corso di laurea magistrale'', from \cs{IfThesisDegreeTF}. \\
+\cs{lumsa@names}\opt{\{label\}\{list\}} & A bold label and the names under it (supervisors, co-supervisors). \\
+\cs{lumsa@labelfont}, \cs{lumsa@bodyfont}, \cs{lumsa@titlefont} & 12, 14 and 17\,pt, from the template. \\
+\bottomrule
+\end{tabularx}
+
+The vertical gaps are measured on the template and can shrink
+(\opt{minus}), so a long title or several supervisors never push the
+academic year onto a second page.
+
+\section{Strings}
+
+The \file{.ldf} files redefine the core keys \opt{IDNumber} and
+\opt{AcademicYear} (``Matricola'', ``Anno accademico'') and add
+\opt{LumsaBachelorCourse}, \opt{LumsaMasterCourse} and \opt{LumsaClass}.
+``Relatore'' and ``Correlatore'' are the core labels.
+
+\section{Common changes}
+
+\begin{tabularx}{\textwidth}{@{}L{5cm} Y@{}}
+\toprule
+\textbf{To change\dots} & \textbf{Edit\dots} \\
+\midrule
+spacing or sizes of the front page & the \cs{vspace} gaps and the font commands in the \file{.def}. \\
+margins, fonts, line spacing & section 3 of the \file{.sty}. \\
+the default logo & \cs{l\_\_lumsa\_logo\_file\_tl} in the \file{.sty}. \\
+the wording & the \file{.ldf} files. \\
+required fields & section 4 of the \file{.sty}. \\
+\bottomrule
+\end{tabularx}
+
+% ======================================================================
+\chapter*{Licence and credits}
+\addcontentsline{toc}{chapter}{Licence and credits}
+
+\pkg{academicthesis} is released under the \LaTeX{} Project Public Licence
+(LPPL) 1.3c or later; copyright 2025--2026 Luca Salvatore. The front page
+reproduces the arrangement of the official LUMSA template; the LUMSA name
+and logos belong to LUMSA Universit\`a. \pkg{academicthesis} is not
+published by LUMSA: before submitting a thesis, check the current rules of
+your degree programme.
+
+\end{document}

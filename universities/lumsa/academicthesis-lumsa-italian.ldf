@@ -1,0 +1,17 @@
+%%
+%% academicthesis-lumsa-italian.ldf
+%% Labels of the LUMSA front page, Italian (the wording of the official
+%% template). Core keys keep their core name and only change their text.
+%%--------------------------------------------------------------
+\ProvidesFile{academicthesis-lumsa-italian.ldf}[2026/12/26 v0.1.0 LUMSA strings]
+
+% core keys, LUMSA wording
+\ProvideThesisString{IDNumber}{Matricola}
+\ProvideThesisString{AcademicYear}{Anno accademico}
+
+% LUMSA-only keys: programme and class lines
+\ProvideThesisString{LumsaBachelorCourse}{Corso di laurea in}
+\ProvideThesisString{LumsaMasterCourse}{Corso di laurea magistrale in}
+\ProvideThesisString{LumsaClass}{Classe}
+
+\endinput

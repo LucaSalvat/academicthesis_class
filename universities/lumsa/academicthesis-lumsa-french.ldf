@@ -1,0 +1,13 @@
+%%
+%% academicthesis-lumsa-french.ldf
+%% Labels of the LUMSA front page, French (language=french).
+%% Core keys keep their core name and only change their text.
+%%--------------------------------------------------------------
+\ProvidesFile{academicthesis-lumsa-french.ldf}[2026/12/26 v0.1.0 LUMSA strings]
+
+% LUMSA-only keys: programme and class lines
+\ProvideThesisString{LumsaBachelorCourse}{Licence en}
+\ProvideThesisString{LumsaMasterCourse}{Master en}
+\ProvideThesisString{LumsaClass}{Classe}
+
+\endinput

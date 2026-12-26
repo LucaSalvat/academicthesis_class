@@ -40,6 +40,12 @@ academicthesis_class/
 │   │   ├── academicthesis-bocconi.sty   Requirements, loads the opening pages
 │   │   ├── academicthesis-bocconi-frontpages.def  Opening pages + simil front page (bachelor + master)
 │   │   └── academicthesis-bocconi-<lang>.ldf      Bilingual front-page labels
+│   ├── lumsa/
+│   │   ├── academicthesis-lumsa.cfg   Base class (book, A4, 12pt, twoside)
+│   │   ├── academicthesis-lumsa.sty   Margins, Times, 1.5 spacing, 10 pt notes, metadata keys
+│   │   ├── academicthesis-lumsa-frontpage.def     Front page (bachelor + master)
+│   │   ├── academicthesis-lumsa-<lang>.ldf        Front-page labels
+│   │   └── logolumsa-scienzeumane.png
 │   └── polimi/
 │       ├── academicthesis-polimi.cfg  Formats + base class per format
 │       ├── academicthesis-polimi.sty  Options, requirements, loads the format
@@ -56,6 +62,7 @@ academicthesis_class/
 │   ├── example-luiss-phd.tex
 │   ├── example-bocconi-bachelor.tex
 │   ├── example-bocconi-simil.tex
+│   ├── example-lumsa-bachelor.tex
 │   ├── example-polimi-classical.tex
 │   ├── example-polimi-article.tex
 │   ├── example-polimi-summary.tex

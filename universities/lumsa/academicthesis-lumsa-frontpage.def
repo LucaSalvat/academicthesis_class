@@ -1,0 +1,116 @@
+%%
+%% academicthesis-lumsa-frontpage.def
+%% --------------------------------------------------------------
+%% LUMSA front page ("frontespizio dell'elaborato finale"), bachelor
+%% and master, after the official Word template.
+%%
+%% Read by academicthesis-lumsa.sty with NORMAL LaTeX syntax (expl3 off).
+%% It must not load packages.
+%%
+%%                 [LUMSA logo + department]
+%%
+%%            CORSO DI LAUREA [MAGISTRALE] IN <degree>
+%%                     CLASSE <degreeclass>
+%%
+%%                          <subject>
+%%                            <ssd>
+%%                           <title>
+%%                      <translatedtitle>
+%%
+%%   Relatore
+%%   <supervisor(s)>
+%%   [Correlatore / <co-supervisor(s)>]
+%%                                   <candidate>
+%%                                   Matricola <idnumber>
+%%
+%%               Anno accademico <academicyear>
+%%
+%% The large gaps shrink when the content is long (a title over several
+%% lines, more supervisors), so the page never spills over.
+%% Page 2 is the blank back of the front page (the thesis is printed on
+%% both sides).
+%%--------------------------------------------------------------
+\ProvidesFile{academicthesis-lumsa-frontpage.def}[2026/12/26 v0.1.0 LUMSA front page]
+\makeatletter
+
+% Sizes, from the template (Palatino Linotype, 12 and 14 pt)
+\newcommand\lumsa@labelfont{\fontsize{12}{15}\selectfont}
+\newcommand\lumsa@bodyfont{\fontsize{14}{18}\selectfont}
+\newcommand\lumsa@titlefont{\fontsize{17}{21}\selectfont}
+\newcommand\lumsa@transtitlefont{\fontsize{14}{18}\selectfont}
+
+% The logo, or a text stand-in when the file cannot be found
+\newcommand\lumsa@logo{%
+  \IfFileExists{\lumsa@logofile.png}{\lumsa@includelogo}{%
+    \IfFileExists{\lumsa@logofile.pdf}{\lumsa@includelogo}{%
+      \IfFileExists{\lumsa@logofile.jpg}{\lumsa@includelogo}{%
+        \IfFileExists{\lumsa@logofile}{\lumsa@includelogo}{%
+          {\fontsize{30}{30}\selectfont LUMSA\par}%
+          \vspace{2pt}{\large UNIVERSIT\`A\par}}}}}}
+\newcommand\lumsa@includelogo{\includegraphics[width=\lumsa@logowidth]{\lumsa@logofile}}
+
+\newcommand\lumsa@degreecourse{%
+  \IfThesisDegreeTF{master}
+    {\thesisstring{LumsaMasterCourse}}
+    {\thesisstring{LumsaBachelorCourse}}}
+
+% A label ("Relatore", or "Relatori" for several) and the names under it
+\newcommand\lumsa@names[2]{% #1 label, #2 list
+  {\lumsa@bodyfont\bfseries #1\par}%
+  {\lumsa@labelfont\academicthesislist{#2}\par}}
+
+\newcommand\lumsa@frontpage{%
+  \pagenumbering{Alph}% never clashes with the roman front matter
+  \begin{titlepage}%
+  \newgeometry{left=2.7cm, right=2cm, top=1.1cm, bottom=2.5cm}%
+  \lumsa@frontfont
+  \setstretch{1}%
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  % logo
+  {\centering \lumsa@logo\par}
+  \vspace{1.9cm minus 1cm}
+  % programme and class
+  {\centering\lumsa@labelfont\bfseries\scshape
+   \lumsa@degreecourse\ \thesismeta{degree}\par
+   \vspace{0.55cm}
+   \thesisstring{LumsaClass}\ \thesismeta{degreeclass}\par}
+  \vspace{3.3cm minus 2.3cm}
+  % subject, SSD, title
+  {\centering\lumsa@bodyfont
+   \thesismeta{subject}\par
+   \vspace{0.45cm}
+   \thesismeta{ssd}\par
+   \vspace{0.45cm}
+   {\lumsa@titlefont\thesismeta{title}\par}
+   \IfThesisMetaEmptyTF{subtitle}{}
+     {\vspace{0.15cm}{\lumsa@bodyfont\thesismeta{subtitle}\par}}
+   \vspace{0.25cm}
+   {\lumsa@transtitlefont\itshape\thesismeta{translatedtitle}\par}}
+  \vspace{1.5cm minus 1cm}
+  % supervisor(s), co-supervisor(s)
+  \lumsa@names{\supervisorlabel}{supervisors}
+  \IfThesisListEmptyTF{cosupervisors}{}
+    {\vspace{0.4cm}%
+     \lumsa@names{\cosupervisorlabel}{cosupervisors}}
+  \vspace{2cm minus 1.2cm}
+  % candidate, on the right
+  {\raggedright\setlength{\leftskip}{7.5cm}%
+   {\lumsa@bodyfont\bfseries\thesismeta{candidate}\par}
+   \vspace{1cm minus 0.5cm}
+   {\lumsa@labelfont\bfseries\thesisstring{IDNumber}\ \thesismeta{idnumber}\par}}
+  \vspace{1.2cm plus 1fill}
+  % academic year
+  {\centering\lumsa@labelfont
+   \thesisstring{AcademicYear}\ \thesismeta{academicyear}\par}
+  \vspace*{3.5cm minus 3cm}
+  \restoregeometry
+  \end{titlepage}%
+  % blank back of the front page
+  \if@twoside\null\thispagestyle{empty}\newpage\fi}
+
+\DeclareThesisFrontPage{lumsa}{bachelor}{\lumsa@frontpage}
+\DeclareThesisFrontPage{lumsa}{master}{\lumsa@frontpage}
+
+\makeatother
+\endinput
