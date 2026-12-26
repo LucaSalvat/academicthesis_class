@@ -23,6 +23,7 @@ package of your own university.
   - [LUISS Guido Carli](#luiss-guido-carli)
   - [Politecnico di Milano](#politecnico-di-milano)
   - [Università Bocconi](#università-bocconi)
+  - [LUMSA Università](#lumsa-università)
 - [Quick start](#quick-start)
 - [Repository layout](#repository-layout)
 - [Compiling](#compiling)
@@ -43,6 +44,7 @@ Part II explains the code, for those who want to change it.
 | [LUISS Guido Carli](#luiss-guido-carli) | bachelor, master, PhD | one | [PDF](userguides/academicthesis-luiss-guide.pdf) |
 | [Politecnico di Milano](#politecnico-di-milano) | bachelor, master, PhD | classical, article, summary, phd | [PDF](userguides/academicthesis-polimi-guide.pdf) |
 | [Università Bocconi](#università-bocconi) | bachelor, master | one, with or without a printed front page | [PDF](userguides/academicthesis-bocconi-guide.pdf) |
+| [LUMSA Università](#lumsa-università) | bachelor, master | one | [PDF](userguides/academicthesis-lumsa-guide.pdf) |
 
 ### LUISS Guido Carli
 
@@ -108,6 +110,24 @@ Part II explains the code, for those who want to change it.
   the dedication page. With `simil_frontpages=true`, a printed copy of the
   front page instead. The Bocconi logos are not included: put the official
   files next to your thesis, or the page prints text placeholders.
+
+### LUMSA Università
+
+```latex
+\documentclass[university=lumsa, bachelor, language=italian]{academicthesis}
+```
+
+- **Package folder:** [`universities/lumsa/`](universities/lumsa/)
+- **User guide:** [academicthesis-lumsa-guide.pdf](userguides/academicthesis-lumsa-guide.pdf)
+  ([LaTeX source](userguides/academicthesis-lumsa-guide.tex))
+- **Example:** [`example-lumsa-bachelor.tex`](showcases/example-lumsa-bachelor.tex)
+- **What you get:** the official LUMSA front page (degree programme and
+  class, subject, SSD, title in two languages, supervisor, candidate,
+  student ID, academic year) and the layout of the LUMSA rules for the
+  final paper: A4 two-sided, Times New Roman 12 pt, line spacing 1.5,
+  margins of 3 cm (4 cm on the binding side), notes in 10 pt with single
+  spacing. The logo of the Department of Human Sciences is included;
+  other departments set theirs with `\lumsathesissetup{logo-file=...}`.
 
 ---
 
@@ -219,7 +239,7 @@ The repository uses **two licences**, both in this folder:
 
 | What | Licence | File |
 | --- | --- | --- |
-| Everything except `universities/polimi/`: the core, the languages, the LUISS and Bocconi packages, the showcases and the user guides | LaTeX Project Public License 1.3c or later | [LICENSE](LICENSE) |
+| Everything except `universities/polimi/`: the core, the languages, the LUISS, Bocconi and LUMSA packages, the showcases and the user guides | LaTeX Project Public License 1.3c or later | [LICENSE](LICENSE) |
 | `universities/polimi/`, the Politecnico di Milano package | Creative Commons Attribution-NonCommercial (CC BY-NC), the terms of the official PoliMi templates it adapts | [LICENSE-POLIMI.md](LICENSE-POLIMI.md) |
 
 ### LPPL part

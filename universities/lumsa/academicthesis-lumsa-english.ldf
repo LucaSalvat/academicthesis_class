@@ -1,0 +1,17 @@
+%%
+%% academicthesis-lumsa-english.ldf
+%% Labels of the LUMSA front page, English (language=english).
+%% Core keys keep their core name and only change their text.
+%%--------------------------------------------------------------
+\ProvidesFile{academicthesis-lumsa-english.ldf}[2026/12/26 v0.1.0 LUMSA strings]
+
+% core keys, LUMSA wording
+\ProvideThesisString{IDNumber}{Student ID}
+\ProvideThesisString{AcademicYear}{Academic year}
+
+% LUMSA-only keys: programme and class lines
+\ProvideThesisString{LumsaBachelorCourse}{Bachelor's degree in}
+\ProvideThesisString{LumsaMasterCourse}{Master's degree in}
+\ProvideThesisString{LumsaClass}{Class}
+
+\endinput

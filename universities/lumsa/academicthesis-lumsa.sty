@@ -1,0 +1,170 @@
+%%
+%% academicthesis-lumsa.sty
+%% --------------------------------------------------------------
+%% LUMSA University (Rome) plugin for the academicthesis class family.
+%%
+%%   \documentclass[university=lumsa, bachelor]{academicthesis}
+%%   \documentclass[university=lumsa, master]{academicthesis}
+%%
+%% Files:
+%%   academicthesis-lumsa.cfg            base class (book, A4, 12pt, twoside)
+%%   academicthesis-lumsa.sty            this file: page layout, fonts, line
+%%                                       spacing, metadata keys, requirements
+%%   academicthesis-lumsa-frontpage.def  the front page ("frontespizio"),
+%%                                       bachelor and master (normal syntax)
+%%   academicthesis-lumsa-<lang>.ldf     the labels of the front page
+%%   logolumsa-scienzeumane.png          default logo (Department of Human
+%%                                       Sciences); other departments set
+%%                                       \lumsathesissetup{logo-file=...}
+%%
+%% LUMSA rules for the final paper ("elaborato finale"):
+%%   A4, printed on both sides;
+%%   text:  Times New Roman 12 pt, line spacing 1.5,
+%%          margins top / right / bottom 3 cm, left 4 cm;
+%%   notes: Times New Roman 10 pt, line spacing 1, same margins.
+%% On two-sided pages the 4 cm margin is the inner (binding) one.
+%%--------------------------------------------------------------
+
+\NeedsTeXFormat{LaTeX2e}
+\RequirePackage{expl3}
+\RequirePackage{xparse}
+\ProvidesExplPackage{academicthesis-lumsa}{2026/12/26}{0.1.0}
+  {LUMSA University layout for the academicthesis class}
+
+\RequirePackage{academicthesis-kernel}
+
+% =====================================================================
+% 1. Metadata of the LUMSA front page, in \thesissetup{...}
+% =====================================================================
+% The core keys cover title, candidate, idnumber, degree, supervisor(s),
+% co-supervisor(s) and academicyear. The LUMSA front page also prints:
+%   degreeclass      the degree class ("classe"), e.g. L-24
+%   subject          the subject of the final exam ("materia oggetto
+%                    della discussione della prova finale")
+%   ssd              the scientific-disciplinary sector (SSD)
+%   translatedtitle  the title in the other language (the front page
+%                    asks for the title in Italian AND in English)
+% They are added to the \thesissetup interface (only LUMSA loads them)
+% and stored under the same names in the kernel's metadata.
+\keys_define:nn { academicthesis / meta }
+  {
+    degreeclass     .code:n = { \academicthesis_meta_set:nn { degreeclass }     {#1} } ,
+    subject         .code:n = { \academicthesis_meta_set:nn { subject }         {#1} } ,
+    ssd             .code:n = { \academicthesis_meta_set:nn { ssd }             {#1} } ,
+    translatedtitle .code:n = { \academicthesis_meta_set:nn { translatedtitle } {#1} } ,
+  }
+
+% =====================================================================
+% 2. Layout of the front page:  \lumsathesissetup{...}
+% =====================================================================
+%   logo-file   the logo at the top (default logolumsa-scienzeumane);
+%               each LUMSA department has its own: put the official file
+%               next to the thesis and give its name here
+%   logo-width  its width (default 15cm, as on the official template)
+\tl_new:N \l__lumsa_logo_file_tl
+\tl_set:Nn \l__lumsa_logo_file_tl { logolumsa-scienzeumane }
+\tl_new:N \l__lumsa_logo_width_tl
+\tl_set:Nn \l__lumsa_logo_width_tl { 15cm }
+\keys_define:nn { academicthesis-lumsa / layout }
+  {
+    logo-file  .tl_set:N = \l__lumsa_logo_file_tl ,
+    logo-width .tl_set:N = \l__lumsa_logo_width_tl ,
+    % the metadata keys are accepted here too
+    degreeclass     .code:n = { \academicthesis_meta_set:nn { degreeclass }     {#1} } ,
+    subject         .code:n = { \academicthesis_meta_set:nn { subject }         {#1} } ,
+    ssd             .code:n = { \academicthesis_meta_set:nn { ssd }             {#1} } ,
+    translatedtitle .code:n = { \academicthesis_meta_set:nn { translatedtitle } {#1} } ,
+  }
+\NewDocumentCommand \lumsathesissetup { m }
+  { \keys_set:nn { academicthesis-lumsa / layout } { #1 } }
+\cs_new:Npn \lumsa@logofile  { \l__lumsa_logo_file_tl }
+\cs_new:Npn \lumsa@logowidth { \l__lumsa_logo_width_tl }
+
+% =====================================================================
+% 3. Page layout: margins, fonts, line spacing, notes
+% =====================================================================
+% Margins: top, outer (right), bottom 3 cm; inner (left) 4 cm. With
+% `oneside' inner = left, so the rule holds on every page.
+\geometry
+  {
+    a4paper ,
+    top = 3cm , bottom = 3cm ,
+    inner = 4cm , outer = 3cm ,
+    headheight = 15pt ,
+  }
+
+% Times New Roman. pdfLaTeX: newtx (Times text and matching maths).
+% XeLaTeX / LuaLaTeX: the system's Times New Roman when installed,
+% else TeX Gyre Termes (the free Times of TeX Live / MiKTeX).
+% The front page uses Palatino, as the official template.
+\sys_if_engine_pdftex:TF
+  {
+    \RequirePackage { newtxtext }
+    \RequirePackage { newtxmath }
+    % TeX Gyre Pagella, else the URW Palatino of psnfss
+    \file_if_exist:nTF { t1qpl.fd }
+      { \cs_new_protected:Npn \lumsa@frontfont { \fontfamily { qpl } \selectfont } }
+      { \cs_new_protected:Npn \lumsa@frontfont { \fontfamily { ppl } \selectfont } }
+  }
+  {
+    \IfFontExistsTF { Times~New~Roman }
+      { \setmainfont { Times~New~Roman } }
+      { \setmainfont { TeX~Gyre~Termes } }
+    \IfFontExistsTF { Palatino~Linotype }
+      { \newfontfamily \lumsa@frontfont { Palatino~Linotype } }
+      { \newfontfamily \lumsa@frontfont { TeX~Gyre~Pagella } }
+  }
+
+% Line spacing 1.5 for the text. setspace keeps footnotes (and floats)
+% single-spaced, as the rules ask for the notes.
+\RequirePackage { setspace }
+\onehalfspacing
+
+% Notes in 10 pt, single-spaced, whatever the class size: book prints
+% them in \footnotesize, which is 10 pt only with 12pt, so the note text
+% gets its own size (\footnotesize elsewhere is left alone).
+\cs_new_protected:Npn \lumsa@footnotefont
+  { \fontsize { 10 } { 12 } \selectfont }
+\msg_new:nnn { academicthesis } { lumsa-footnote-patch }
+  { Could~not~set~the~LUMSA~note~size~(10~pt);~notes~keep~the~class~size. }
+\patchcmd \@footnotetext { \footnotesize } { \lumsa@footnotefont } { }
+  { \msg_warning:nnn { academicthesis } { lumsa-footnote-patch } { } }
+
+% =====================================================================
+% 4. Required metadata: what the front page prints
+% =====================================================================
+% The core already checks title, candidate, degree, supervisors and
+% academic year.
+\clist_map_inline:nn
+  {
+    { idnumber }        { \thesissetup{idnumber=123456} } ,
+    { degreeclass }     { \thesissetup{degreeclass=L-24} } ,
+    { subject }         { \thesissetup{subject=Psicologia~dello~sviluppo} } ,
+    { ssd }             { \thesissetup{ssd=PSIC-04/A} } ,
+    { translatedtitle } { \thesissetup{translatedtitle=Title~in~English} } ,
+  }
+  {
+    \DeclareThesisRequirement { lumsa } \g__academicthesis_bachelor_bool #1
+    \DeclareThesisRequirement { lumsa } \g__academicthesis_master_bool   #1
+  }
+
+% =====================================================================
+% 5. The front page, in a .def read with normal catcodes
+% =====================================================================
+% (it must not load packages; inside a function, so \cctab_begin:N does
+% not change the catcodes of the lines that follow it in this file)
+\cs_new_protected:Npn \__lumsa_input_layout:n #1
+  {
+    \cctab_begin:N \c_document_cctab
+      \file_input:n { academicthesis-lumsa-#1.def }
+    \cctab_end:
+  }
+\__lumsa_input_layout:n { frontpage }
+
+% =====================================================================
+% 6. Bibliography defaults
+% =====================================================================
+\DeclareThesisBibDefaults { lumsa } { style = authoryear , backend = biber }
+
+\ExplSyntaxOff
+\endinput
