@@ -1,0 +1,94 @@
+%%
+%% academicthesis-sapienza-layout.def
+%% --------------------------------------------------------------
+%% Sapienza layout of the inside of the thesis: headings and page styles.
+%%
+%% Read by academicthesis-sapienza.sty with NORMAL LaTeX syntax (expl3 off).
+%% It must not load packages.
+%%
+%% Headings in the sans font (Arial, or Open Sans), bold, upright, flush
+%% left, in the 16 - 14 - 12 pt hierarchy of the Sapienza suggestions:
+%%   \chapter        16 pt bold      "1  Title"
+%%   \section        14 pt bold      "1.1  Title"
+%%   \subsection     12 pt bold      "1.1.1  Title"
+%%   \subsubsection  12 pt regular   "Title"
+%% Nothing is centred: running heads, page numbers and headings sit on
+%% the left or right edge of the text.
+%%--------------------------------------------------------------
+\ProvidesFile{academicthesis-sapienza-layout.def}[2026/12/27 v0.1.0 Sapienza layout]
+\makeatletter
+
+\newcommand\sapienza@chapterfont{\sapienza@headfont\bfseries\fontsize{16}{20}\selectfont}
+\newcommand\sapienza@sectionfont{\sapienza@headfont\bfseries\fontsize{14}{17}\selectfont}
+\newcommand\sapienza@subsectionfont{\sapienza@headfont\bfseries\fontsize{12}{15}\selectfont}
+\newcommand\sapienza@subsubsectionfont{\sapienza@headfont\fontsize{12}{15}\selectfont}
+
+% Chapters: number and title on one line, flush left (also \chapter*)
+\titleformat{\chapter}[hang]
+  {\sapienza@chapterfont\RaggedRight}
+  {\thechapter}{0.8em}{}
+\titleformat{name=\chapter, numberless}[hang]
+  {\sapienza@chapterfont\RaggedRight}
+  {}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{30pt}
+
+\titleformat{\section}
+  {\sapienza@sectionfont\RaggedRight}{\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{8pt plus 2pt}
+
+\titleformat{\subsection}
+  {\sapienza@subsectionfont\RaggedRight}{\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{14pt plus 4pt minus 2pt}{6pt plus 2pt}
+
+\titleformat{\subsubsection}
+  {\sapienza@subsubsectionfont\RaggedRight}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{12pt plus 3pt minus 2pt}{4pt plus 2pt}
+
+\titleformat{\paragraph}[runin]
+  {\normalfont\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{8pt plus 2pt}{0.6em}
+
+% Page styles: the core's `Thesis' already sets the running head on the
+% left and the page number on the right; it gets the sans font here.
+% The core centres the acknowledgements heading: here it goes left.
+% No head rules: the Sapienza pages are plain.
+\AddToHook{class/academicthesis/after}{%
+  \fancypagestyle{Thesis}{%
+    \fancyhf{}%
+    \if@twoside
+      \fancyhead[LE,RO]{\sapienza@headfont\small\thepage}%
+      \fancyhead[RE]{\sapienza@headfont\small\nouppercase{\leftmark}}%
+      \fancyhead[LO]{\sapienza@headfont\small\nouppercase{\rightmark}}%
+    \else
+      \fancyhead[R]{\sapienza@headfont\small\thepage}%
+      \fancyhead[L]{\sapienza@headfont\small\nouppercase{\rightmark}}%
+    \fi
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\footrulewidth}{0pt}%
+  }%
+  \fancypagestyle{plain}{%
+    \fancyhf{}%
+    \if@twoside
+      \fancyhead[LE,RO]{\sapienza@headfont\small\thepage}%
+    \else
+      \fancyhead[R]{\sapienza@headfont\small\thepage}%
+    \fi
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\footrulewidth}{0pt}%
+  }%
+  \fancypagestyle{acknowledgments}{%
+    \fancyhf{}%
+    \if@twoside
+      \fancyhead[LE,RO]{\sapienza@headfont\small\thepage}%
+      \fancyhead[RE,LO]{\sapienza@headfont\small\nouppercase{\csname g__academicthesis_ack_title_tl\endcsname}}%
+    \else
+      \fancyhead[R]{\sapienza@headfont\small\thepage}%
+      \fancyhead[L]{\sapienza@headfont\small\nouppercase{\csname g__academicthesis_ack_title_tl\endcsname}}%
+    \fi
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\footrulewidth}{0pt}%
+  }%
+}
+
+\makeatother
+\endinput

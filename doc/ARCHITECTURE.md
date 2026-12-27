@@ -40,6 +40,13 @@ academicthesis_class/
 │   │   ├── academicthesis-bocconi.sty   Requirements, loads the opening pages
 │   │   ├── academicthesis-bocconi-frontpages.def  Opening pages + simil front page (bachelor + master)
 │   │   └── academicthesis-bocconi-<lang>.ldf      Bilingual front-page labels
+│   ├── sapienza/
+│   │   ├── academicthesis-sapienza.cfg   Base class (book, A4, 12pt, oneside), font option
+│   │   ├── academicthesis-sapienza.sty   Fonts, margins, spacing, alignment, 9 pt notes, metadata keys
+│   │   ├── academicthesis-sapienza-layout.def     Headings 16-14-12, page styles (nothing centred)
+│   │   ├── academicthesis-sapienza-frontpage.def  Front page (bachelor + master), aligned on the S
+│   │   ├── academicthesis-sapienza-<lang>.ldf     Front-page labels
+│   │   └── logosapienza.pdf
 │   └── polimi/
 │       ├── academicthesis-polimi.cfg  Formats + base class per format
 │       ├── academicthesis-polimi.sty  Options, requirements, loads the format
@@ -56,6 +63,7 @@ academicthesis_class/
 │   ├── example-luiss-phd.tex
 │   ├── example-bocconi-bachelor.tex
 │   ├── example-bocconi-simil.tex
+│   ├── example-sapienza-master.tex
 │   ├── example-polimi-classical.tex
 │   ├── example-polimi-article.tex
 │   ├── example-polimi-summary.tex

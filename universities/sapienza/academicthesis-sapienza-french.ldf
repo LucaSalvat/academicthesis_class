@@ -1,0 +1,18 @@
+%%
+%% academicthesis-sapienza-french.ldf
+%% Labels of the Sapienza front page, French (language=french).
+%% Core keys keep their core name and only change their text.
+%%--------------------------------------------------------------
+\ProvidesFile{academicthesis-sapienza-french.ldf}[2026/12/27 v0.1.0 Sapienza strings]
+
+% core keys, Sapienza wording
+\ProvideThesisString{IDNumber}{Matricule}
+\ProvideThesisString{DepartmentOf}{Département de}
+
+% Sapienza-only keys
+\ProvideThesisString{SapienzaFacultyOf}{Faculté de}
+\ProvideThesisString{SapienzaBachelorCourse}{Licence en}
+\ProvideThesisString{SapienzaMasterCourse}{Master en}
+\ProvideThesisString{SapienzaAcademicYear}{Année universitaire}
+
+\endinput

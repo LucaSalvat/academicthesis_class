@@ -23,6 +23,7 @@ package of your own university.
   - [LUISS Guido Carli](#luiss-guido-carli)
   - [Politecnico di Milano](#politecnico-di-milano)
   - [Università Bocconi](#università-bocconi)
+  - [Sapienza Università di Roma](#sapienza-università-di-roma)
 - [Quick start](#quick-start)
 - [Repository layout](#repository-layout)
 - [Compiling](#compiling)
@@ -43,6 +44,7 @@ Part II explains the code, for those who want to change it.
 | [LUISS Guido Carli](#luiss-guido-carli) | bachelor, master, PhD | one | [PDF](userguides/academicthesis-luiss-guide.pdf) |
 | [Politecnico di Milano](#politecnico-di-milano) | bachelor, master, PhD | classical, article, summary, phd | [PDF](userguides/academicthesis-polimi-guide.pdf) |
 | [Università Bocconi](#università-bocconi) | bachelor, master | one, with or without a printed front page | [PDF](userguides/academicthesis-bocconi-guide.pdf) |
+| [Sapienza Università di Roma](#sapienza-università-di-roma) | bachelor, master | one, in Palatino or Open Sans | [PDF](userguides/academicthesis-sapienza-guide.pdf) |
 
 ### LUISS Guido Carli
 
@@ -108,6 +110,27 @@ Part II explains the code, for those who want to change it.
   the dedication page. With `simil_frontpages=true`, a printed copy of the
   front page instead. The Bocconi logos are not included: put the official
   files next to your thesis, or the page prints text placeholders.
+
+### Sapienza Università di Roma
+
+```latex
+\documentclass[university=sapienza, master, language=italian]{academicthesis}
+```
+
+- **Package folder:** [`universities/sapienza/`](universities/sapienza/)
+- **User guide:** [academicthesis-sapienza-guide.pdf](userguides/academicthesis-sapienza-guide.pdf)
+  ([LaTeX source](userguides/academicthesis-sapienza-guide.tex))
+- **Example:** [`example-sapienza-master.tex`](showcases/example-sapienza-master.tex)
+- **What you get:** the official Sapienza front page (logo, title in
+  Sapienza red, faculty, department, degree programme, candidate, student
+  ID, supervisor and co-supervisor, academic year), with every line on the
+  S of "Sapienza" as the brand rules ask, and the layout of the Sapienza
+  suggestions for the inside: Palatino for the text and Arial for the
+  headings (or Open Sans everywhere with `font=opensans`), text 12 pt,
+  headings 16-14-12 pt, notes 9 pt, the margins of the standard Word page,
+  text flush left and ragged right, nothing centred. Line spacing (1 or
+  1.5), justified text and italic notes are options of
+  `\sapienzathesissetup{...}`. The official logo is included.
 
 ---
 
@@ -219,7 +242,7 @@ The repository uses **two licences**, both in this folder:
 
 | What | Licence | File |
 | --- | --- | --- |
-| Everything except `universities/polimi/`: the core, the languages, the LUISS and Bocconi packages, the showcases and the user guides | LaTeX Project Public License 1.3c or later | [LICENSE](LICENSE) |
+| Everything except `universities/polimi/`: the core, the languages, the LUISS, Bocconi and Sapienza packages, the showcases and the user guides | LaTeX Project Public License 1.3c or later | [LICENSE](LICENSE) |
 | `universities/polimi/`, the Politecnico di Milano package | Creative Commons Attribution-NonCommercial (CC BY-NC), the terms of the official PoliMi templates it adapts | [LICENSE-POLIMI.md](LICENSE-POLIMI.md) |
 
 ### LPPL part

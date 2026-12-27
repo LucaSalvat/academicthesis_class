@@ -1,0 +1,254 @@
+%%
+%% academicthesis-sapienza.sty
+%% --------------------------------------------------------------
+%% Sapienza University of Rome plugin for the academicthesis class family.
+%%
+%%   \documentclass[university=sapienza, bachelor]{academicthesis}
+%%   \documentclass[university=sapienza, master, font=opensans]{academicthesis}
+%%
+%% Files:
+%%   academicthesis-sapienza.cfg            base class (book, A4, 12pt,
+%%                                          oneside), `font' class option
+%%   academicthesis-sapienza.sty            this file: fonts, page layout,
+%%                                          headings, notes, metadata keys,
+%%                                          requirements
+%%   academicthesis-sapienza-frontpage.def  the front page ("frontespizio"),
+%%                                          bachelor and master (normal syntax)
+%%   academicthesis-sapienza-layout.def     headings, page styles and the
+%%                                          front-matter blocks (normal syntax)
+%%   academicthesis-sapienza-<lang>.ldf     the labels of the front page
+%%   logosapienza.pdf                       the official mark + logotype
+%%                                          (vector, from the brand kit)
+%%
+%% Sapienza suggestions for the inside of the thesis:
+%%   fonts:  Arial for the headings, Palatino Linotype for the text;
+%%           Open Sans as the alternative (class option font=opensans);
+%%   sizes:  text 10 or 12 pt; headings 16 - 14 - 12 pt; notes 9 pt;
+%%           upright and bold only, no italics (italics allowed in notes);
+%%   margins: those of the standard Word page (2 cm, 2.5 cm at the top);
+%%   line spacing 1, or 1.5 for a more readable text;
+%%   text set flush left, ragged right (justified is accepted);
+%%   nothing centred, not even on the cover; texts aligned on the S of
+%%   "Sapienza"; the mark (the Cherub) never apart from the logotype.
+%%--------------------------------------------------------------
+
+\NeedsTeXFormat{LaTeX2e}
+\RequirePackage{expl3}
+\RequirePackage{xparse}
+\ProvidesExplPackage{academicthesis-sapienza}{2026/12/27}{0.1.0}
+  {Sapienza University of Rome layout for the academicthesis class}
+
+\RequirePackage{academicthesis-kernel}
+
+% The Sapienza red (Pantone 201, as in the brand kit and the Word file)
+\definecolor { sapienzared } { HTML } { 822433 }
+
+% =====================================================================
+% 1. Metadata of the Sapienza front page, in \thesissetup{...}
+% =====================================================================
+% The core keys cover title, candidate, idnumber, degree, department,
+% supervisor(s), co-supervisor(s) and academicyear. The Sapienza front
+% page also prints:
+%   faculty   the faculty ("Facoltà di ..."), e.g. Ingegneria
+% It is added to the \thesissetup interface (only Sapienza loads it).
+\keys_define:nn { academicthesis / meta }
+  {
+    faculty .code:n = { \academicthesis_meta_set:nn { faculty } {#1} } ,
+  }
+
+% =====================================================================
+% 2. Options:  \sapienzathesissetup{...}  (preamble)
+% =====================================================================
+%   linespacing   1 (default) or 1.5 (or any factor, e.g. 1.25)
+%   alignment     ragged (default: flush left, ragged right) or justified
+%   notes         upright (default) or italic
+%   logo-file     the logo of the front page (default logosapienza)
+\tl_new:N \l__sapienza_linespacing_tl
+\tl_set:Nn \l__sapienza_linespacing_tl { 1 }
+\bool_new:N \l__sapienza_justified_bool
+\bool_new:N \l__sapienza_italic_notes_bool
+\tl_new:N \l__sapienza_logo_file_tl
+\tl_set:Nn \l__sapienza_logo_file_tl { logosapienza }
+\keys_define:nn { academicthesis-sapienza / layout }
+  {
+    linespacing .tl_set:N = \l__sapienza_linespacing_tl ,
+    alignment   .choice: ,
+    alignment / ragged    .code:n = { \bool_set_false:N \l__sapienza_justified_bool } ,
+    alignment / raggedright .code:n = { \bool_set_false:N \l__sapienza_justified_bool } ,
+    alignment / justified .code:n = { \bool_set_true:N  \l__sapienza_justified_bool } ,
+    justified   .code:n = { \bool_set_true:N \l__sapienza_justified_bool } ,
+    notes       .choice: ,
+    notes / upright .code:n = { \bool_set_false:N \l__sapienza_italic_notes_bool } ,
+    notes / italic  .code:n = { \bool_set_true:N  \l__sapienza_italic_notes_bool } ,
+    logo-file   .tl_set:N = \l__sapienza_logo_file_tl ,
+    % the metadata key is accepted here too
+    faculty .code:n = { \academicthesis_meta_set:nn { faculty } {#1} } ,
+  }
+\NewDocumentCommand \sapienzathesissetup { m }
+  { \keys_set:nn { academicthesis-sapienza / layout } { #1 } }
+\cs_new:Npn \sapienza@logofile { \l__sapienza_logo_file_tl }
+
+% =====================================================================
+% 3. Fonts
+% =====================================================================
+% font=palatino (default): Palatino for the text, an Arial-like sans for
+%   the headings and the front page.
+%   pdfLaTeX: newpx (TeX Gyre Pagella, with matching maths) and TeX Gyre
+%   Heros (the free Helvetica/Arial of TeX Live / MiKTeX).
+%   XeLaTeX / LuaLaTeX: the system's Palatino Linotype and Arial when
+%   installed, else TeX Gyre Pagella and TeX Gyre Heros.
+% font=opensans: Open Sans for everything (headings and text).
+% \sapienza@headfont is the font of headings, front page, running heads.
+\str_if_eq:eeTF { \academicthesis_class_option:n { font } } { opensans }
+  {
+    \sys_if_engine_pdftex:TF
+      {
+        \RequirePackage [ default , scale = 0.95 ] { opensans }
+      }
+      {
+        \IfFontExistsTF { Open~Sans }
+          {
+            \setmainfont { Open~Sans }
+            \setsansfont { Open~Sans }
+          }
+          {
+            \msg_new:nnn { academicthesis } { sapienza-no-opensans }
+              { Open~Sans~is~not~installed:~using~TeX~Gyre~Heros~instead. }
+            \msg_warning:nn { academicthesis } { sapienza-no-opensans }
+            \setmainfont { TeX~Gyre~Heros }
+            \setsansfont { TeX~Gyre~Heros }
+          }
+      }
+  }
+  {
+    \sys_if_engine_pdftex:TF
+      {
+        % newpx also sets TeX Gyre Heros as the sans; helvratio = 1 keeps
+        % it at its own size, so heading sizes are true Arial sizes
+        \RequirePackage [ helvratio = 1 ] { newpxtext }
+        \RequirePackage { newpxmath }
+      }
+      {
+        \IfFontExistsTF { Palatino~Linotype }
+          { \setmainfont { Palatino~Linotype } }
+          { \setmainfont { TeX~Gyre~Pagella } }
+        \IfFontExistsTF { Arial }
+          { \setsansfont { Arial } }
+          { \setsansfont { TeX~Gyre~Heros } }
+      }
+  }
+\cs_new_protected:Npn \sapienza@headfont { \normalfont \sffamily }
+
+% =====================================================================
+% 4. Page layout: margins, line spacing, alignment, notes
+% =====================================================================
+% The margins of the standard Word page (and of the official template):
+% 2 cm left and right, 2.5 cm at the top, 2 cm at the bottom. The
+% running head sits in the top margin, the text block does not move.
+% Change them with \geometry{...} in the preamble if the thesis needs it.
+\geometry
+  {
+    a4paper ,
+    top = 2.5cm , bottom = 2cm ,
+    inner = 2cm , outer = 2cm ,
+    headheight = 15pt , headsep = 0.6cm ,
+    footskip = 1cm ,
+  }
+
+\RequirePackage { setspace }   % line spacing; notes stay single-spaced
+\RequirePackage { ragged2e }   % ragged right that still hyphenates
+\RequirePackage { titlesec }   % headings 16 - 14 - 12
+
+% Notes in 9 pt whatever the class size (book prints them in
+% \footnotesize, 10 pt with 12pt): the note text gets its own size,
+% upright or, with notes=italic, in italics.
+\cs_new_protected:Npn \sapienza@footnotefont
+  {
+    \fontsize { 9 } { 11 } \selectfont
+    \bool_if:NT \l__sapienza_italic_notes_bool { \itshape }
+    \bool_if:NF \l__sapienza_justified_bool { \RaggedRight }
+  }
+\msg_new:nnn { academicthesis } { sapienza-footnote-patch }
+  { Could~not~set~the~Sapienza~note~size~(9~pt);~notes~keep~the~class~size. }
+\patchcmd \@footnotetext { \footnotesize } { \sapienza@footnotefont } { }
+  { \msg_warning:nn { academicthesis } { sapienza-footnote-patch } }
+
+% Line spacing and alignment are applied once the preamble is over, so
+% that \sapienzathesissetup may come anywhere in it.
+\AtBeginDocument
+  {
+    \setstretch { \l__sapienza_linespacing_tl }
+    % ragged2e would drop the paragraph indent: keep the class one
+    \setlength \RaggedRightParindent { \parindent }
+    \bool_if:NF \l__sapienza_justified_bool { \RaggedRight }
+  }
+
+% =====================================================================
+% 5. Required metadata: what the front page prints
+% =====================================================================
+% The core already checks title, candidate, degree, supervisors and
+% academic year.
+\clist_map_inline:nn
+  {
+    { idnumber } { \thesissetup{idnumber=1234567} } ,
+    { faculty }  { \thesissetup{faculty=Ingegneria~civile~e~industriale} } ,
+  }
+  {
+    \DeclareThesisRequirement { sapienza } \g__academicthesis_bachelor_bool #1
+    \DeclareThesisRequirement { sapienza } \g__academicthesis_master_bool   #1
+  }
+
+% =====================================================================
+% 6. Front-matter blocks without centring or italics
+% =====================================================================
+% The core sets the dedication flush right in italics and the
+% acknowledgements in italics; the Sapienza rules want neither. The core
+% defines them after this package is read, so they are replaced at the
+% end of the class.
+\AddToHook { class/academicthesis/after }
+  {
+    \RenewDocumentCommand \dedication { O{} +m }
+      {
+        \cleardoublepage
+        \thispagestyle { empty }
+        \group_begin:
+          \__academicthesis_block_setup:nn { #1 } { }
+          \null \vspace { \stretch { 0.26 } }
+          \begin { flushleft } #2 \end { flushleft }
+          \vspace { \stretch { 0.74 } } \null
+        \group_end:
+      }
+    % as the core's, upright (the core sets them in italics)
+    \RenewDocumentCommand \thesisacknowledgementsbegin { m }
+      {
+        \thesisfrontheading { #1 }
+        \tl_gset:Nn \g__academicthesis_ack_title_tl { #1 }
+        \int_gset:Nn \g__academicthesis_ack_firstpage_int { \value { page } }
+        \begingroup
+        \pagestyle { acknowledgments }
+        \thispagestyle { plain }
+        \noindent \ignorespaces
+      }
+  }
+
+% =====================================================================
+% 7. Headings, page styles, front page: .def files in normal catcodes
+% =====================================================================
+% (they must not load packages; inside a function, so \cctab_begin:N
+% does not change the catcodes of the lines that follow it in this file)
+\cs_new_protected:Npn \__sapienza_input_layout:n #1
+  {
+    \cctab_begin:N \c_document_cctab
+      \file_input:n { academicthesis-sapienza-#1.def }
+    \cctab_end:
+  }
+\__sapienza_input_layout:n { layout }
+\__sapienza_input_layout:n { frontpage }
+
+% =====================================================================
+% 8. Bibliography defaults
+% =====================================================================
+\DeclareThesisBibDefaults { sapienza } { style = authoryear , backend = biber }
+
+\ExplSyntaxOff
+\endinput
