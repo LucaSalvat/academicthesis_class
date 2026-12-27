@@ -1,0 +1,135 @@
+%%
+%% academicthesis-sapienza-frontpage.def
+%% --------------------------------------------------------------
+%% Sapienza front page ("frontespizio"), bachelor and master, after the
+%% official Word file (frontespizio_editabile_a4): A4, Arial, Sapienza red.
+%%
+%% Read by academicthesis-sapienza.sty with NORMAL LaTeX syntax (expl3 off).
+%% It must not load packages.
+%%
+%%   [Cherub] SAPIENZA                     logo, top left
+%%            UNIVERSITÀ DI ROMA
+%%            |
+%%            <title>                      20 pt, red
+%%            |
+%%            Facoltà di <faculty>          11 pt bold, red
+%%            Dipartimento di <department>
+%%            Corso di laurea [magistrale] in <degree>
+%%            |
+%%            <candidate>                   10 pt bold
+%%            Matricola <idnumber>
+%%            |
+%%            Relatore          Correlatore 10 pt
+%%            <supervisor(s)>   <co-supervisor(s)>
+%%            |
+%%            A.A. <academicyear>
+%%
+%% Everything is set flush left on one vertical line, 4 cm from the edge
+%% of the page: the line of the S of "Sapienza", which the logo is placed
+%% on (the guidelines: no centred text, texts aligned on the S, the mark
+%% never apart from the logotype). Positions are those of the Word file,
+%% measured on the page, so nothing moves when a field is longer: a title
+%% on several lines grows downwards into the empty space under it.
+%%--------------------------------------------------------------
+\ProvidesFile{academicthesis-sapienza-frontpage.def}[2026/12/27 v0.1.0 Sapienza front page]
+\makeatletter
+
+% ---- geometry of the page (from the Word file) -----------------------
+% Logo: 40 mm wide, its top 28 mm from the top of the page. In the logo
+% file the S of "Sapienza" starts at 34.61 % of the width, so the logo's
+% left edge is 40 mm - 0.3461 x 40 mm = 26.16 mm from the page edge.
+\newcommand\sapienza@textx{40mm}        % the S line
+\newcommand\sapienza@logowidth{40mm}
+\newcommand\sapienza@logox{26.16mm}
+\newcommand\sapienza@logobottom{40mm}   % 28 mm + its 12 mm height
+\newcommand\sapienza@titley{133mm}      % baselines, from the top
+\newcommand\sapienza@infoy{210.8mm}
+\newcommand\sapienza@yeary{275mm}
+\newcommand\sapienza@cosupx{85mm}       % second column, from the S line
+\newcommand\sapienza@textwidth{150mm}   % 4 cm left, 2 cm right
+
+% ---- fonts (the Word file: Arial 20, 11 and 10 pt, lines of 14 pt) ---
+\newcommand\sapienza@frontfont{\sapienza@headfont\color{black}}
+\newcommand\sapienza@titlefont{\fontsize{20}{23}\selectfont\color{sapienzared}}
+\newcommand\sapienza@subtitlefont{\fontsize{14}{18}\selectfont\color{sapienzared}}
+\newcommand\sapienza@infofont{\fontsize{11}{14}\selectfont\bfseries\color{sapienzared}}
+\newcommand\sapienza@smallfont{\fontsize{10}{14}\selectfont}
+
+% ---- pieces -----------------------------------------------------------
+% The logo, or a text stand-in when the file cannot be found (then the
+% S line is still the left edge of the words)
+\newcommand\sapienza@logo{%
+  \IfFileExists{\sapienza@logofile.pdf}{\sapienza@includelogo}{%
+    \IfFileExists{\sapienza@logofile.png}{\sapienza@includelogo}{%
+      \IfFileExists{\sapienza@logofile}{\sapienza@includelogo}{%
+        \makebox[0pt][l]{\hspace{\dimexpr\sapienza@textx-\sapienza@logox\relax}%
+          \sapienza@headfont\color{sapienzared}%
+          \shortstack[l]{{\fontsize{24}{24}\selectfont SAPIENZA}\\
+            {\fontsize{10}{12}\selectfont UNIVERSIT\`A DI ROMA}}}}}}}
+\newcommand\sapienza@includelogo{%
+  \includegraphics[width=\sapienza@logowidth]{\sapienza@logofile}}
+
+\newcommand\sapienza@degreecourse{%
+  \IfThesisDegreeTF{master}
+    {\thesisstring{SapienzaMasterCourse}}
+    {\thesisstring{SapienzaBachelorCourse}}}
+
+% "Relatore" (or "Relatori" for several) and the names under it
+\newcommand\sapienza@names[2]{% #1 label, #2 list
+  \begin{tabular}[t]{@{}l@{}}#1\\\academicthesislist{#2}\end{tabular}}
+
+% A block of text whose FIRST baseline is at the given point. The colour
+% and font changes go inside the first line (\leavevmode): in front of it
+% they would be the first item of the box and move its baseline down.
+\newcommand\sapienza@at[3]{% #1 x, #2 y (both from the top-left corner), #3 text
+  \put(#1,-#2){\parbox[t]{\sapienza@textwidth}{\raggedright\leavevmode #3}}}
+
+\newcommand\sapienza@frontcontent{%
+  \sapienza@frontfont
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  \setstretch{1}%
+  % logo
+  \put(\sapienza@logox,-\sapienza@logobottom){\sapienza@logo}%
+  % title (and subtitle)
+  \sapienza@at{\sapienza@textx}{\sapienza@titley}{%
+    {\sapienza@titlefont\thesismeta{title}\par}%
+    \IfThesisMetaEmptyTF{subtitle}{}
+      {\vspace{6pt}{\sapienza@subtitlefont\thesismeta{subtitle}\par}}}%
+  % faculty, department, programme; candidate; supervisors
+  \sapienza@at{\sapienza@textx}{\sapienza@infoy}{%
+    {\sapienza@infofont
+     \IfThesisMetaEmptyTF{faculty}{}
+       {\thesisstring{SapienzaFacultyOf}\ \thesismeta{faculty}\par}%
+     \IfThesisMetaEmptyTF{department}{}
+       {\thesisstring{DepartmentOf}\ \thesismeta{department}\par}%
+     \sapienza@degreecourse\ \thesismeta{degree}\par}%
+    \sapienza@smallfont
+    \vspace{14pt}%
+    {\bfseries\thesismeta{candidate}\par
+     \thesisstring{IDNumber}\ \thesismeta{idnumber}\par}%
+    \vspace{14pt}%
+    \IfThesisListEmptyTF{cosupervisors}
+      {\sapienza@names{\supervisorlabel}{supervisors}}
+      {\makebox[\sapienza@cosupx][l]{\sapienza@names{\supervisorlabel}{supervisors}}%
+       \sapienza@names{\cosupervisorlabel}{cosupervisors}}\par}%
+  % academic year
+  \sapienza@at{\sapienza@textx}{\sapienza@yeary}{%
+    \sapienza@smallfont\thesisstring{SapienzaAcademicYear}\ \thesismeta{academicyear}\par}%
+}
+
+\newcommand\sapienza@frontpage{%
+  \pagenumbering{Alph}% never clashes with the roman front matter
+  \begin{titlepage}%
+    % drawn from the top-left corner of the page, whatever the margins
+    \AddToHookNext{shipout/foreground}{\sapienza@frontcontent}%
+    \null
+  \end{titlepage}%
+  % blank back of the front page when the thesis is two-sided
+  \if@twoside\null\thispagestyle{empty}\newpage\fi}
+
+\DeclareThesisFrontPage{sapienza}{bachelor}{\sapienza@frontpage}
+\DeclareThesisFrontPage{sapienza}{master}{\sapienza@frontpage}
+
+\makeatother
+\endinput

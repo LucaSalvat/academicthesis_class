@@ -1,0 +1,18 @@
+%%
+%% academicthesis-sapienza-italian.ldf
+%% Labels of the Sapienza front page, Italian (the wording of the official template).
+%% Core keys keep their core name and only change their text.
+%%--------------------------------------------------------------
+\ProvidesFile{academicthesis-sapienza-italian.ldf}[2026/12/27 v0.1.0 Sapienza strings]
+
+% core keys, Sapienza wording
+\ProvideThesisString{IDNumber}{Matricola}
+\ProvideThesisString{DepartmentOf}{Dipartimento di}
+
+% Sapienza-only keys
+\ProvideThesisString{SapienzaFacultyOf}{Facoltà di}
+\ProvideThesisString{SapienzaBachelorCourse}{Corso di laurea in}
+\ProvideThesisString{SapienzaMasterCourse}{Corso di laurea magistrale in}
+\ProvideThesisString{SapienzaAcademicYear}{A.A.}
+
+\endinput

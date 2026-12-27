@@ -1,0 +1,66 @@
+% !TEX TS-program = pdflatex
+% Example: a Sapienza master's thesis, using the modular academicthesis
+% class + academicthesis-sapienza plugin.
+% Layout from the Sapienza suggestions: A4, Palatino for the text and
+% Arial for the headings (font=opensans for Open Sans), text 12 pt,
+% headings 16-14-12 pt, notes 9 pt, flush left and ragged right, nothing
+% centred; the front page follows the official Word file.
+% Finds the packages in ../core, ../languages, ../universities (any editor).
+\input{academicthesis-repo-paths}
+\documentclass[university=sapienza, master, language=italian]{academicthesis}
+%\documentclass[university=sapienza, master, language=italian, font=opensans]{academicthesis}
+
+% Options of the inside of the thesis (all optional):
+\sapienzathesissetup{
+  linespacing = 1.5,        % 1 (default) or 1.5
+% alignment   = justified,  % default: flush left, ragged right
+% notes       = italic,     % italics are allowed in the notes
+}
+
+\thesissetup{
+  title        = {Modelli numerici per la stabilità dei ponti ad arco in muratura},
+  faculty      = {Ingegneria civile e industriale},
+  department   = {Ingegneria strutturale e geotecnica},
+  degree       = {Ingegneria civile},
+  candidate    = {Mario Rossi},
+  idnumber     = {1234567},
+  supervisor   = {Prof.\ Giulia Bianchi},
+  cosupervisor = {Ing.\ Paolo Verdi},
+  academicyear = {2025-2026},
+}
+
+\usepackage{lipsum}
+\begin{document}
+
+\frontpage
+
+\frontmatter
+\begin{abstractthesis}[keywords={ponti ad arco, muratura, analisi limite}]
+  \lipsum[1]
+\end{abstractthesis}
+
+\tableofcontents
+
+\mainmatter
+\chapter{Introduzione}
+\lipsum[1]\footnote{Le note sono in corpo 9, come suggerito dalle linee
+guida Sapienza. \lipsum[2][1-3]}
+\lipsum[2-3]
+
+\section{Obiettivi della tesi}
+\lipsum[4-5]\footnote{Una seconda nota.}
+
+\subsection{Metodo}
+\lipsum[6]
+
+\subsubsection{Dati di partenza}
+\lipsum[7]
+
+\chapter{Conclusioni}
+\lipsum[8-9]
+
+\begin{acknowledgements}
+  \lipsum[10]
+\end{acknowledgements}
+
+\end{document}
